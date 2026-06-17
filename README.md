@@ -1,6 +1,6 @@
 # Multilabel Text Classifier
 
-Multi-label classification of competitive programming problems into topic tags.
+Multi-label classification of competitive programming problems (subset of CodeForces dataset) into topic tags.
 
 ## Problem
 
