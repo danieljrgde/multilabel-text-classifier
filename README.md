@@ -6,6 +6,20 @@ Multi-label classification of competitive programming problems (subset of CodeFo
 
 Each problem comes as a raw JSON file containing its description, input/output specification, sample cases, source code, difficulty rating, and resource limits. The goal is to predict which of 8 topic tags apply: `math`, `graphs`, `strings`, `number theory`, `trees`, `geometry`, `games`, `probabilities`. A problem can carry multiple tags simultaneously, making this a multi-label task with significant class imbalance (math and graphs dominate; probabilities and games are rare).
 
+## Data
+
+The dataset is not included in this repository. The problems come from [Codeforces](https://codeforces.com/), and the record format resembles that of [xCodeEval](https://github.com/ntunlp/xCodeEval); check their terms before redistributing any of it.
+
+To run the pipeline, place one JSON file per sample in `data/raw/`, named `sample_<id>.json`, with these fields:
+
+- **Text:** `prob_desc_description`, `prob_desc_input_spec`, `prob_desc_output_spec`, `prob_desc_notes`
+- **Samples:** `prob_desc_sample_inputs`, `prob_desc_sample_outputs`
+- **Metadata:** `difficulty`, `prob_desc_time_limit`, `prob_desc_memory_limit`
+- **Code:** `source_code`
+- **Labels:** `tags` (list of strings)
+
+The results below were obtained on the original dataset, so other data will give different numbers.
+
 ## Approach
 
 Features are extracted from three sources: the problem text (description + specs + notes), the source code, and structured metadata (difficulty, time limit, memory limit, I/O format). Text and code are each vectorized with TF-IDF and compressed with TruncatedSVD; categorical and numeric features are encoded and scaled separately. A `OneVsRestClassifier` wrapping a calibrated `LinearSVC` is trained on the combined feature matrix. Hyperparameters are tuned with `RandomizedSearchCV`, and per-tag decision thresholds are optimized on out-of-fold probabilities from a 5-fold cross-validation to maximize tag-level F1.
